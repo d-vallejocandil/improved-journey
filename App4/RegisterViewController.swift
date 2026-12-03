@@ -22,7 +22,6 @@ class RegisterViewController: UIViewController {
                 print(error.localizedDescription)
                 return
             }
-            print("Register OK")
         }
     }
 }

@@ -13,17 +13,19 @@ class ViewController: UIViewController {
     @IBOutlet weak var password: UITextField!
     override func viewDidLoad() {
         super.viewDidLoad()
+        if Auth.auth().currentUser != nil {
+            performSegue(withIdentifier: "home", sender: nil)
+        }
     }
     @IBAction func login(_ sender: Any) {
         let username = username.text ?? ""
         let password = password.text ?? ""
-        Auth.auth().signIn(withEmail: username, password: password) { [weak self] authResult, error in
-            guard let strongSelf = self else { return }
+        Auth.auth().signIn(withEmail: username, password: password) { [unowned self] authResult, error in
             if let error = error {
                 print(error.localizedDescription)
                 return
             }
-            print("Log In OK")
+            performSegue(withIdentifier: "home", sender: nil)
         }
     }
 }
