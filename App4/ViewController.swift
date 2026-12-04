@@ -13,8 +13,8 @@ class ViewController: UIViewController {
     @IBOutlet weak var password: UITextField!
     override func viewDidLoad() {
         super.viewDidLoad()
-        if Auth.auth().currentUser != nil {
-            performSegue(withIdentifier: "home", sender: nil)
+        if let user = Auth.auth().currentUser {
+            home()
         }
     }
     @IBAction func login(_ sender: Any) {
@@ -25,8 +25,10 @@ class ViewController: UIViewController {
                 print(error.localizedDescription)
                 return
             }
-            performSegue(withIdentifier: "home", sender: nil)
+            home()
         }
     }
+    func home() {
+        performSegue(withIdentifier: "home", sender: nil)
+    }
 }
-
