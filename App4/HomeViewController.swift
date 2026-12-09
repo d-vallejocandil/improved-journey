@@ -12,10 +12,20 @@ import FirebaseFirestore
 class HomeViewController: UIViewController, UITableViewDataSource {
     @IBOutlet weak var table: UITableView!
     var poi: [POI] = []
+    var listener: ListenerRegistration? = nil
     override func viewDidLoad() {
         super.viewDidLoad()
         navigationItem.hidesBackButton = true
         table.dataSource = self
+    }
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        update()
+    }
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        listener?.remove()
+        listener = nil
     }
     @IBAction func logout(_ sender: Any) {
         do {
@@ -48,20 +58,23 @@ class HomeViewController: UIViewController, UITableViewDataSource {
     func update() {
         let db = Firestore.firestore()
         let user = Auth.auth().currentUser!.uid
-        var poi: [POI] = []
-        Task {
-            let documents = try await db.collection("poi").whereField("user", isEqualTo: user).getDocuments().documents
+        let listener = db.collection("poi").whereField("user", isEqualTo: user).addSnapshotListener { querySnapshot, error in
+            guard let documents = querySnapshot?.documents else {
+                print(error?.localizedDescription)
+                return
+            }
+            var poi: [POI] = []
             do {
                 for document in documents {
-                    try poi.append(document.data(as: POI.self))
+                    let item = try document.data(as: POI.self)
+                    poi.append(item)
                 }
             } catch {
                 print(error.localizedDescription)
             }
-        }
-        DispatchQueue.main.async {
             self.poi = poi
             self.table.reloadData()
         }
+        self.listener = listener
     }
 }
