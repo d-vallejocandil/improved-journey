@@ -9,4 +9,6 @@ struct POI: Codable {
     let id: String
     var name: String
     let user: String
+    let latitude: Double
+    let longitude: Double
 }
